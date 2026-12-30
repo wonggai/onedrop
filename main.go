@@ -24,6 +24,9 @@ var trayIconPNG []byte
 //go:embed skills/onedrop-workflow/SKILL.md
 var companionSkillMD []byte
 
+//go:embed skills/onedrop-learn/SKILL.md
+var learnSkillMD []byte
+
 //go:embed skills/onedrop-workflow/scripts/validate_drop.py
 var companionSkillValidator []byte
 
@@ -48,14 +51,20 @@ func defaultPaths(home string) onedropui.Config {
 	}
 }
 
-// installCompanionSkill installs the embedded `onedrop-workflow` Skill into ~/.agents/skills/
-// and symlinks ~/.claude/skills/onedrop-workflow so Antigravity, Claude Code, Codex, and Grok
-// can author and validate OneDrop rules directly.
+// installCompanionSkill installs both authoring and learning skills and returns
+// the workflow directory containing the shared validator.
 func installCompanionSkill(home string) (string, error) {
 	if home == "" {
 		return "", fmt.Errorf("home directory is empty")
 	}
-	agentsDir := filepath.Join(home, ".agents", "skills", "onedrop-workflow")
+	if _, err := installOneDropSkill(home, "onedrop-learn", learnSkillMD, nil); err != nil {
+		return "", err
+	}
+	return installOneDropSkill(home, "onedrop-workflow", companionSkillMD, companionSkillValidator)
+}
+
+func installOneDropSkill(home, name string, md, validator []byte) (string, error) {
+	agentsDir := filepath.Join(home, ".agents", "skills", name)
 	// Preserve an existing developer symlink pointing to a live skill directory.
 	isLiveSymlink := false
 	if fi, err := os.Lstat(agentsDir); err == nil && fi.Mode()&os.ModeSymlink != 0 {
@@ -64,21 +73,25 @@ func installCompanionSkill(home string) (string, error) {
 		}
 	}
 	if !isLiveSymlink {
-		scriptsDir := filepath.Join(agentsDir, "scripts")
-		if err := os.MkdirAll(scriptsDir, 0o755); err != nil {
+		if err := os.MkdirAll(agentsDir, 0o755); err != nil {
 			return "", fmt.Errorf("create skill dir: %w", err)
 		}
-		if err := os.WriteFile(filepath.Join(agentsDir, "SKILL.md"), companionSkillMD, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(agentsDir, "SKILL.md"), md, 0o644); err != nil {
 			return "", fmt.Errorf("write SKILL.md: %w", err)
 		}
-		if err := os.WriteFile(filepath.Join(scriptsDir, "validate_drop.py"), companionSkillValidator, 0o755); err != nil {
-			return "", fmt.Errorf("write validate_drop.py: %w", err)
+		if len(validator) > 0 {
+			scriptsDir := filepath.Join(agentsDir, "scripts")
+			if err := os.MkdirAll(scriptsDir, 0755); err != nil {
+				return "", err
+			}
+			if err := os.WriteFile(filepath.Join(scriptsDir, "validate_drop.py"), validator, 0o755); err != nil {
+				return "", fmt.Errorf("write validate_drop.py: %w", err)
+			}
 		}
 	}
-
 	claudeSkillsDir := filepath.Join(home, ".claude", "skills")
 	if err := os.MkdirAll(claudeSkillsDir, 0o755); err == nil {
-		claudeLink := filepath.Join(claudeSkillsDir, "onedrop-workflow")
+		claudeLink := filepath.Join(claudeSkillsDir, name)
 		if _, err := os.Lstat(claudeLink); os.IsNotExist(err) {
 			_ = os.Symlink(agentsDir, claudeLink)
 		}

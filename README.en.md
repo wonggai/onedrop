@@ -67,6 +67,21 @@ onedrop notify --wait --key release-gate --title "Release Check" --status warn \
 
 > For Antigravity (`agy`) headless permissions, quotas, connectivity, or macOS Gatekeeper quarantine tips, see [FAQ.md](FAQ.md) *(Chinese)*.
 
+### 4. Learn from the current session
+
+`onedrop skill install` includes [onedrop-learn](skills/onedrop-learn/SKILL.md). Invoke `/onedrop-learn` in clients supporting skill commands or ask the current agent to capture the procedure in OneDrop. It previews a complete DROP.md via `onedrop learn --draft` without sending the conversation to a second model.
+
+For terminal use, pass a lesson or a sanitized excerpt to the configured decision agent. OneDrop does not scan external chat histories.
+
+```bash
+onedrop learn "For timeouts, check the call chain and rank spans by duration"
+onedrop learn --stdin < summary.txt
+onedrop learn --drop log-analysis "Check the time of the first failure"
+onedrop learn --apply <proposal-id>
+```
+
+Bare `onedrop learn` prints the capture instructions. New nodes are read-only without fixed triggers. Updates preview a body diff and preserve the YAML header. Drafts and pre-update backups live in `~/.onedrop/learn/`. Only the reviewed version can be applied and hot-reloaded. If either file changes, preview again.
+
 ---
 
 ## `~/.onedrop/` Directory Layout

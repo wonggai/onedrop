@@ -7,6 +7,8 @@ description: Create, author, orchestrate, or distill OneDrop nodes, quick action
 
 把用户的快捷指令或跑通的流程沉淀为 `~/.onedrop/drops/<id>/DROP.md`（按需配 `scripts/` 和 `references/`），或让外部项目/脚本通过 `onedrop` CLI 直接推送桌面提醒卡片与任务状态。保存或执行后 OneDrop 自动热加载并同步 `~/.onedrop/registry.yaml`，无需重启。
 
+当用户想从刚才的会话、纠正或成功经验中学习时，优先按 `onedrop-learn` 执行。未安装该 Skill 时运行 `onedrop learn` 读取内嵌指引。当前 Agent 提炼后用 `onedrop learn --draft` 提交草稿，更新加 `--drop <id>`。先展示变更，明确确认后才能用 `onedrop learn --apply <提案ID>` 保存。普通新建任务仍可直接使用以下命令。
+
 ## 0. CLI 优先捷径（免装 Skill 也可随时按需调用）
 
 只要本机已安装 `onedrop` CLI（可在「设置 → 目录与任务」点「安装到 PATH」或运行 `onedrop install-cli`），任何终端脚本或 AI Agent 均可直接调用：

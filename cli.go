@@ -95,6 +95,8 @@ func runCLIWithIO(
 		return cmdInspect(cfg, rest, stdout, stderr)
 	case "create":
 		return cmdCreate(ctx, cfg, rest, stdin, stdinIsPipe, stdout, stderr)
+	case "learn":
+		return cmdLearn(ctx, cfg, rest, stdin, stdinIsPipe, stdout, stderr)
 	case "forge":
 		return cmdForge(ctx, cfg, rest, stdout, stderr)
 	case "edit":
@@ -159,6 +161,7 @@ func printCLIUsage(w io.Writer) {
   list (ls)       列出已安装的 OneDrop 节点 (--json 输出结构化目录)
   inspect <id>    查看节点配置与 DROP.md 详情
   create <id>     原生创建并校验节点（支持参数快捷创建或 --stdin 写入完整 DROP.md）
+  learn [经验]    从经验或会话摘要提炼 DROP.md，先预览再用 --apply 确认
   forge "<需求>"  调用 AI 引擎一句话自动生成并校验新节点
   edit <id>       修改节点引擎/模型/目录/输出/便签档位，或 --refine "<指令>" AI 改写
   enable/disable  启用或停用指定节点
@@ -2169,7 +2172,7 @@ func cmdSkill(cfg onedropui.Config, args []string, stdout, stderr io.Writer) int
 				fmt.Fprintf(stderr, "安装配套 Skill 失败: %v\n", err)
 				return 1
 			}
-			fmt.Fprintf(stdout, "✓ 已安装全局配套 Skill: %s\n", dir)
+			fmt.Fprintf(stdout, "✓ 已安装 onedrop-learn 和 onedrop-workflow，编排规范位于 %s\n", dir)
 			return 0
 		case "path":
 			home, _ := os.UserHomeDir()

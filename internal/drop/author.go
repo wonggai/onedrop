@@ -272,9 +272,6 @@ func writeAndValidateDropMD(dropsDir, registryPath, id string, content []byte) (
 // ValidateDropDir performs native Go validation on a `<dropsDir>/<id>` directory (frontmatter, sections,
 // privacy path rules, script existence, executable permissions, and shell syntax).
 func ValidateDropDir(dropDir string) (*Drop, []string, []string) {
-	var warnings []string
-	var errs []string
-
 	cleanDir := filepath.Clean(strings.TrimSpace(dropDir))
 	fi, err := os.Stat(cleanDir)
 	if err != nil || !fi.IsDir() {
@@ -286,6 +283,19 @@ func ValidateDropDir(dropDir string) (*Drop, []string, []string) {
 		return nil, nil, []string{fmt.Sprintf("缺少 DROP.md: %s", dropMD)}
 	}
 
+	d, warnings, errs := validateDropContent(cleanDir, rawBytes)
+	if d != nil {
+		if info, err := os.Stat(dropMD); err == nil {
+			d.ModTime = info.ModTime()
+		}
+	}
+	return d, warnings, errs
+}
+
+// validateDropContent checks a candidate using the target directory's existing
+// scripts and references without publishing it to the directory watcher.
+func validateDropContent(cleanDir string, rawBytes []byte) (*Drop, []string, []string) {
+	var warnings, errs []string
 	if fm, _, splitErr := splitFrontmatter(rawBytes); splitErr == nil {
 		for idx, line := range strings.Split(string(fm), "\n") {
 			trimmed := strings.TrimSpace(line)
@@ -298,7 +308,7 @@ func ValidateDropDir(dropDir string) (*Drop, []string, []string) {
 		}
 	}
 
-	d, parseErr := ParseFile(dropMD)
+	d, parseErr := ParseBytes(filepath.Base(cleanDir), cleanDir, filepath.Join(cleanDir, "DROP.md"), rawBytes)
 	if parseErr != nil {
 		errs = append(errs, parseErr.Error())
 		return nil, warnings, errs

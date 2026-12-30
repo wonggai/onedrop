@@ -150,6 +150,8 @@ func DiscoverUninstallPlan(ctx context.Context, cfg Config, opts UninstallOption
 		skillCands = []string{
 			filepath.Join(home, ".agents", "skills", "onedrop-workflow"),
 			filepath.Join(home, ".claude", "skills", "onedrop-workflow"),
+			filepath.Join(home, ".agents", "skills", "onedrop-learn"),
+			filepath.Join(home, ".claude", "skills", "onedrop-learn"),
 		}
 	}
 	for _, sp := range skillCands {

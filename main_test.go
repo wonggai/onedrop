@@ -35,6 +35,12 @@ func TestInstallCompanionSkillAndValidateBuiltins(t *testing.T) {
 	if err != nil {
 		t.Fatalf("installCompanionSkill failed: %v", err)
 	}
+	for _, base := range []string{".agents", ".claude"} {
+		data, err := os.ReadFile(filepath.Join(home, base, "skills", "onedrop-learn", "SKILL.md"))
+		if err != nil || !strings.Contains(string(data), "onedrop learn --draft") {
+			t.Fatalf("learn skill in %s: %v", base, err)
+		}
+	}
 	skillMD := filepath.Join(installedDir, "SKILL.md")
 	if data, err := os.ReadFile(skillMD); err != nil || !strings.Contains(string(data), "name: onedrop-workflow") {
 		t.Fatalf("SKILL.md missing or invalid: err=%v", err)

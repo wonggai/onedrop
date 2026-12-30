@@ -70,7 +70,7 @@ type RunMetric struct {
 	RunID      string     `json:"run_id,omitempty"`
 	DropID     string     `json:"drop_id"`
 	DropTitle  string     `json:"drop_title,omitempty"`
-	Kind       string     `json:"kind,omitempty"` // node | decision | forge | refine
+	Kind       string     `json:"kind,omitempty"` // node | decision | forge | refine | learn
 	Engine     string     `json:"engine"`
 	Model      string     `json:"model,omitempty"`
 	Status     string     `json:"status"` // pass | warn | fail | canceled | blocked
@@ -83,7 +83,7 @@ type RunMetric struct {
 // IsSystem reports whether m represents platform-level orchestration or authoring rather than a user node.
 func (m RunMetric) IsSystem() bool {
 	switch strings.ToLower(strings.TrimSpace(m.Kind)) {
-	case "decision", "forge", "refine":
+	case "decision", "forge", "refine", "learn":
 		return true
 	}
 	switch strings.ToLower(strings.TrimSpace(m.DropID)) {

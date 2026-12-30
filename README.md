@@ -67,6 +67,21 @@ onedrop notify --wait --key release-gate --title "放量确认" --status warn \
 
 > 遇到 Antigravity (`agy`) 无头权限、配额、模型连通或 macOS 安装隔离属性等问题，请查阅 [FAQ.md](FAQ.md)。
 
+### 4. 从刚才的操作学习
+
+运行 `onedrop skill install` 会同时安装 [onedrop-learn](skills/onedrop-learn/SKILL.md)。在支持按名称调用 Skill 的客户端中输入 `/onedrop-learn`，或说「让 OneDrop 学会刚才的排查」。当前 Agent 在会话内提炼流程，用 `onedrop learn --draft` 预览完整 DROP.md，无需把会话再交给另一个模型。
+
+也可以在终端交给已配置的决策引擎提炼。仅提供已脱敏的内容，命令不会主动扫描外部会话。
+
+```bash
+onedrop learn "排查超时时先核对调用链，再按耗时排序"
+onedrop learn --stdin < summary.txt
+onedrop learn --drop log-analysis "补充对首次异常时间的核对"
+onedrop learn --apply <提案ID>
+```
+
+不带参数运行 `onedrop learn` 可查看会话提炼指引。新节点只读，不添加固定触发器。更新仅修改正文，显示差异并保留 YAML 配置。草稿暂存于 `~/.onedrop/learn/`，确认后才发布并热加载，更新前的版本保存在同目录的 `<提案ID>.bak`。原文或草稿变化时需重新预览。
+
 ---
 
 ## `~/.onedrop/` 目录契约
