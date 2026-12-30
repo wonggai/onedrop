@@ -1,0 +1,14 @@
+# Binaries & bundles
+/onedrop
+/dist/
+/*.app
+/*.dmg
+/OneDrop-Share/*.app
+/OneDrop-Share/*.dmg
+*.test
+*.out
+
+# macOS & IDE
+.DS_Store
+.idea/
+.vscode/

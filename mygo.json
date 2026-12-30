@@ -1,0 +1,10 @@
+{
+  "name": "OneDrop",
+  "id": "com.onedrop.app",
+  "version": "0.1.0",
+  "icon": "resources/icon.png",
+  "mac": {
+    "LSUIElement": true,
+    "NSHighResolutionCapable": true
+  }
+}
